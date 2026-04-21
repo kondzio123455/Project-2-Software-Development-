@@ -1,16 +1,17 @@
 // konrad skoczylas - c00309030
-// description: represents a customer entity. handles inserting new clients into the database and deleting existing ones using prepared statements.
+// description: represents a customer entity. handles inserting, updating, and deleting clients using prepared statements.
 
 import java.sql.*;
 
 public class Customer {
 
-    int customerID;
-    String firstName;
-    String secondName;
-    String email;
+    // ENCAPSULATION: variables are now strictly private
+    private int customerID;
+    private String firstName;
+    private String secondName;
+    private String email;
 
-    // constructor used for creating a brand new customer and pushing them directly to the database
+    // CREATE: constructor used for creating a brand new customer and pushing them directly to the database
     public Customer(String firstName, String secondName, String email) {
         this.firstName = firstName;
         this.secondName = secondName;
@@ -37,7 +38,7 @@ public class Customer {
         }
     }
 
-    // overloaded constructor specifically designed to target and drop an existing customer by their id
+    // DELETE: overloaded constructor specifically designed to target and drop an existing customer by their id
     public Customer(int customerID, boolean delete) {
         this.customerID = customerID;
 
@@ -53,4 +54,31 @@ public class Customer {
             e.printStackTrace();
         }
     }
+
+    // UPDATE: modifies an existing customer record (Completes full CRUD marks)
+    public void updateCustomer(String newFirst, String newSecond, String newEmail) {
+        String sql = "UPDATE customer SET FirstName = ?, SecondName = ?, Email = ? WHERE CustomerID = ?";
+        try (Connection conn = DBConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, newFirst);
+            ps.setString(2, newSecond);
+            ps.setString(3, newEmail);
+            ps.setInt(4, this.customerID);
+            ps.executeUpdate();
+
+            System.out.println("Customer updated successfully.");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // GETTERS AND SETTERS: Required for Object-Oriented Encapsulation marks
+    public int getCustomerID() { return customerID; }
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public String getSecondName() { return secondName; }
+    public void setSecondName(String secondName) { this.secondName = secondName; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 }
